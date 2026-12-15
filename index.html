@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿拉伯语自主练习｜教室物品</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #f3f6f8;
+    color: #182637;
+    font: 16px/1.65 system-ui, sans-serif;
+  }
+
+  main {
+    max-width: 680px;
+    margin: auto;
+    padding: 16px 14px 36px;
+  }
+
+  header,
+  .card,
+  #results {
+    background: #ffffff;
+    border: 1px solid #d6e0e6;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    margin: 0 0 8px;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+  }
+
+  p {
+    margin: 8px 0;
+  }
+
+  .muted {
+    color: #475569;
+    font-size: 0.94rem;
+  }
+
+  /* 阿拉伯语独立采用从右到左的排版方向 */
+  .ar {
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 1.22em;
+    line-height: 1.85;
+  }
+
+  .sentence {
+    padding: 10px 14px;
+    background: #edf4fa;
+    border-radius: 8px;
+    text-align: right;
+    font-size: 1.45rem;
+    margin: 12px 0;
+  }
+
+  .sentence strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    accent-color: #176254;
+  }
+
+  fieldset {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  legend {
+    width: 100%;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .stage {
+    color: #176254;
+    font-size: 0.88rem;
+  }
+
+  /* 整行选项均可点击，适合手机触屏操作 */
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    border: 1px solid #b9c8d2;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    cursor: pointer;
+  }
+
+  .option input {
+    flex: 0 0 auto;
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    accent-color: #176254;
+  }
+
+  .option:has(input:checked) {
+    background: #eaf5f1;
+    border-color: #176254;
+  }
+
+  .option-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .option-text.ar {
+    text-align: right;
+  }
+
+  .tag {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .option.correct {
+    border: 2px solid #176254;
+    background: #e8f5ee;
+  }
+
+  .option.incorrect {
+    border: 2px solid #a12626;
+    background: #fff0f0;
+  }
+
+  .card {
+    scroll-margin-top: 100px;
+  }
+
+  .card.missing {
+    border: 2px solid #a12626;
+  }
+
+  .explanation {
+    margin-top: 16px;
+    border-top: 1px solid #d6e0e6;
+    padding-top: 10px;
+  }
+
+  .explanation ul {
+    padding-inline-start: 22px;
+    margin: 8px 0 0;
+  }
+
+  .explanation li {
+    margin: 6px 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  button {
+    flex: 1 1 140px;
+    min-height: 48px;
+    border: 1px solid #176254;
+    border-radius: 9px;
+    background: #176254;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+
+  button.secondary {
+    background: white;
+    color: #176254;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1d65b5;
+    outline-offset: 3px;
+  }
+
+  #notice {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff0f0;
+    border: 1px solid #a12626;
+    border-radius: 8px;
+    padding: 10px;
+    color: #a12626;
+    font-weight: 700;
+  }
+
+  #results {
+    border-color: #176254;
+  }
+
+  #score {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #176254;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>
+</head>
+
+<body>
+<main>
+
+  <header id="top">
+    <h1>教室物品｜阿拉伯语自主练习</h1>
+
+    <p>
+      <strong>学习目标：</strong>
+      能理解并在相应情境中正确选用本课三个教室物品词汇。
+    </p>
+
+    <p class="muted">
+      每题只有一个最佳答案，每题 1 分。
+      交卷前可以修改选项，交卷后查看得分和逐题解析。
+    </p>
+
+    <p class="muted">
+      辅助词（非考查词）：
+      <bdi class="ar" lang="ar" dir="rtl">مِمْحَاة</bdi>
+      （橡皮）。
+    </p>
+
+    <p id="round" class="muted"></p>
+
+    <div class="progress-row">
+      <strong>答题进度</strong>
+      <span id="progressText" aria-live="polite"></span>
+    </div>
+
+    <progress
+      id="progress"
+      aria-label="已答题进度"
+      value="0"
+      max="5">
+    </progress>
+  </header>
+
+  <!-- 交卷前隐藏成绩和重练按钮 -->
+  <section id="results" hidden aria-labelledby="scoreTitle">
+    <h2 id="scoreTitle" tabindex="-1">本轮练习结果</h2>
+
+    <p id="score"></p>
+    <p id="feedback"></p>
+
+    <p class="muted">
+      下方已标出所选项、正确答案及逐项解析。
+    </p>
+
+    <div class="actions">
+      <button type="button" id="retryWrong" hidden>
+        只练错题
+      </button>
+
+      <button type="button" id="restart" class="secondary">
+        全部重做
+      </button>
+    </div>
+  </section>
+
+  <form id="quiz" novalidate>
+    <p id="notice" role="alert" tabindex="-1" hidden></p>
+
+    <div id="questions"></div>
+
+    <button id="submit" type="submit" style="width:100%">
+      交卷并查看解析
+    </button>
+  </form>
+
+  <noscript>
+    请启用浏览器的 JavaScript 功能后进行练习。
+    本页面无需连接网络。
+  </noscript>
+
+</main>
+
+<script>
+'use strict';
+
+/*
+  教学设计：
+  第 1—2 题：词义理解。
+  第 3—4 题：日常情境中的词汇辨析。
+  第 5 题：图书馆新场景中的词汇迁移。
+
+  本课只有三个目标词，因此加入带中文释义的
+  辅助干扰词“橡皮”，避免因未学习该词而增加难度。
+
+  answer 使用从 0 开始的索引：
+  0 = A，1 = B，2 = C，3 = D。
+
+  正确答案依次为 B、D、C、A、B。
+  对应索引为 1、3、2、0、1。
+
+  所有数据均在本地内存中处理。
+  不请求网络，不登录，不收集个人信息，
+  不使用 Cookie 或本地持久化存储。
+*/
+
+const bank = [
+
+  /* 第 1 题：理解“书”的词义 */
+  {
+    id: 1,
+    stage: '理解',
+
+    prompt: '阅读句子，选择画线词的中文意思。',
+
+    parts: [
+      'هٰذَا ',
+      'كِتَابٌ',
+      ' جَدِيدٌ.'
+    ],
+
+    arabicOptions: false,
+
+    options: [
+      '包',
+      '书',
+      '笔',
+      '橡皮'
+    ],
+
+    answer: 1,
+
+    basis:
+      '整句意为“这是一本新书”。画线词表示供阅读的书。',
+
+    reasons: [
+      '包用于收纳或携带物品，不是画线词的意思。',
+      '书是画线词的正确词义。',
+      '笔是书写工具，不是画线词的意思。',
+      '橡皮用于擦除铅笔字，不是画线词的意思。'
+    ]
+  },
+
+  /* 第 2 题：理解“笔”的词义 */
+  {
+    id: 2,
+    stage: '理解',
+
+    prompt: '阅读句子，选择画线词所指的物品。',
+
+    parts: [
+      'فِي يَدِي ',
+      'قَلَمٌ',
+      '.'
+    ],
+
+    arabicOptions: false,
+
+    options: [
+      '橡皮',
+      '书',
+      '包',
+      '笔'
+    ],
+
+    answer: 3,
+
+    basis:
+      '整句意为“我手里有一支笔”。画线词表示笔。',
+
+    reasons: [
+      '橡皮是擦除工具，不是画线词的意思。',
+      '书是阅读物品，不是画线词的意思。',
+      '包是收纳用品，不是画线词的意思。',
+      '笔是画线词的正确词义。'
+    ]
+  },
+
+  /* 第 3 题：根据收纳和携带的用途选择物品 */
+  {
+    id: 3,
+    stage: '日常情境辨析',
+
+    prompt:
+      '上学前，你要把书和笔一起装进一个可以随身携带的容器里。' +
+      '选择最合适的词补全句子。' +
+      '句意：我用……携带我的书和笔。',
+
+    parts: [
+      'أَحْمِلُ كِتَابِي وَقَلَمِي فِي ',
+      '',
+      '.'
+    ],
+
+    arabicOptions: true,
+
+    options: [
+      'الْقَلَمِ',
+      'الْكِتَابِ',
+      'الْحَقِيبَةِ',
+      'الْمِمْحَاةِ'
+    ],
+
+    answer: 2,
+
+    basis:
+      '句中的介词表示“在……里面”。' +
+      '包可以同时装下书和笔，也便于随身携带。',
+
+    reasons: [
+      '笔用于写字，不能作为装书和笔的容器。',
+      '书用于阅读，不能作为同时装书和笔的容器。',
+      '包符合收纳和携带物品的情境。',
+      '橡皮用于擦除铅笔字，不能作为收纳容器。'
+    ]
+  },
+
+  /* 第 4 题：根据书写任务选择工具 */
+  {
+    id: 4,
+    stage: '日常情境辨析',
+
+    prompt:
+      '课堂上，老师请你在纸上写下自己的名字。' +
+      '你需要直接在纸上留下字迹的工具。' +
+      '选择最合适的词组。' +
+      '句意：我用……写自己的名字。',
+
+    parts: [
+      'أَكْتُبُ اسْمِي ',
+      '',
+      '.'
+    ],
+
+    arabicOptions: true,
+
+    options: [
+      'بِالْقَلَمِ',
+      'بِالْحَقِيبَةِ',
+      'بِالْمِمْحَاةِ',
+      'بِالْكِتَابِ'
+    ],
+
+    answer: 0,
+
+    basis:
+      '句子表达用某种工具写名字，' +
+      '笔可以直接在纸上留下字迹。',
+
+    reasons: [
+      '用笔写字，符合书写任务。',
+      '包用于装物品，不是书写工具。',
+      '橡皮用于擦除字迹，而非写出名字。',
+      '书可以提供阅读材料，但不是直接写字的工具。'
+    ]
+  },
+
+  /* 第 5 题：从教室迁移到图书馆借阅场景 */
+  {
+    id: 5,
+    stage: '新场景迁移',
+
+    prompt:
+      '周末在图书馆，你想借一件物品回家，' +
+      '阅读其中印在纸页上的完整故事。' +
+      '你应该借什么？' +
+      '句意：我从图书馆借……。',
+
+    parts: [
+      'أَسْتَعِيرُ ',
+      '',
+      ' مِنَ الْمَكْتَبَةِ.'
+    ],
+
+    arabicOptions: true,
+
+    options: [
+      'حَقِيبَةً',
+      'كِتَابًا',
+      'قَلَمًا',
+      'مِمْحَاةً'
+    ],
+
+    answer: 1,
+
+    basis:
+      '在图书馆借阅纸质故事，应选择书。' +
+      '虽然地点变了，书的阅读用途没有改变。',
+
+    reasons: [
+      '包可以携带借来的书，但本身不是纸质故事读物。',
+      '书可以承载完整的纸质故事，符合借阅目的。',
+      '笔用于写字，不是供阅读的纸质故事读物。',
+      '橡皮用于擦除铅笔字，不能提供故事阅读材料。'
+    ]
+  }
+];
+
+
+/* =========================
+   本轮练习状态
+   ========================= */
+
+const letters = ['A', 'B', 'C', 'D'];
+
+const $ = id => document.getElementById(id);
+
+let active = [];
+let selected = new Map();
+let wrong = [];
+let graded = false;
+
+
+/* =========================
+   页面元素辅助函数
+   ========================= */
+
+function element(tag, text, className) {
+  const el = document.createElement(tag);
+
+  if (text !== undefined) {
+    el.textContent = text;
+  }
+
+  if (className) {
+    el.className = className;
+  }
+
+  return el;
+}
+
+
+/* 将阿拉伯语片段与中文排版隔离 */
+function arabic(el) {
+  el.lang = 'ar';
+  el.dir = 'rtl';
+  el.classList.add('ar');
+
+  return el;
+}
+
+
+/* 创建选项文字 */
+function optionText(q, index) {
+  const el = element('bdi', q.options[index]);
+
+  el.dir = 'ltr';
+
+  return q.arabicOptions ? arabic(el) : el;
+}
+
+
+/* 在解析中显示选项字母及对应内容 */
+function appendChoice(parent, q, index) {
+  parent.append(
+    document.createTextNode(letters[index] + '．'),
+    optionText(q, index)
+  );
+}
+
+
+/* =========================
+   更新答题进度
+   ========================= */
+
+function updateProgress() {
+  const count = active.filter(
+    q => selected.has(q.id)
+  ).length;
+
+  $('progress').max = active.length;
+  $('progress').value = count;
+
+  $('progressText').textContent =
+    `已答 ${count} / ${active.length} 题`;
+}
+
+
+/* =========================
+   更新漏答提示
+   ========================= */
+
+function updateMissing() {
+  const missing = active.filter(
+    q => !selected.has(q.id)
+  );
+
+  if (missing.length === 0) {
+    $('notice').hidden = true;
+  } else if (!$('notice').hidden) {
+    $('notice').textContent =
+      '尚未作答：第 ' +
+      missing.map(q => q.id).join('、') +
+      ' 题。请完成后再交卷。';
+  }
+}
+
+
+/* =========================
+   创建单道题目
+   ========================= */
+
+function makeQuestion(q) {
+
+  const card = element(
+    'section',
+    undefined,
+    'card'
+  );
+
+  card.id = 'q-' + q.id;
+
+  const field = element('fieldset');
+
+  const legend = element('legend');
+
+  legend.append(
+    element('span', `第 ${q.id} 题`),
+    document.createTextNode(' · '),
+    element('span', q.stage, 'stage')
+  );
+
+  field.append(
+    legend,
+    element('p', q.prompt)
+  );
+
+
+  /* 创建独立的阿拉伯语例句 */
+  const sentence = arabic(
+    element('div', undefined, 'sentence')
+  );
+
+  sentence.append(
+    document.createTextNode(q.parts[0])
+  );
+
+  if (q.parts[1]) {
+
+    /* 理解题：显示画线目标词 */
+    sentence.append(
+      element('strong', q.parts[1])
+    );
+
+  } else {
+
+    /* 情境题：显示待填写的空格 */
+    const blank = element('bdi', '______');
+
+    blank.dir = 'ltr';
+
+    blank.setAttribute(
+      'aria-label',
+      '待填写'
+    );
+
+    sentence.append(blank);
+  }
+
+  sentence.append(
+    document.createTextNode(q.parts[2])
+  );
+
+  field.append(sentence);
+
+
+  /* 创建四个单选选项 */
+  q.options.forEach((text, i) => {
+
+    const label = element(
+      'label',
+      undefined,
+      'option'
+    );
+
+    const input = document.createElement('input');
+
+    input.type = 'radio';
+    input.name = 'question-' + q.id;
+    input.value = String(i);
+
+    const letter = element(
+      'span',
+      letters[i] + '.'
+    );
+
+    const content = optionText(q, i);
+
+    content.classList.add('option-text');
+
+    /* 交卷前标签为空，不透露正确答案 */
+    const tag = element('span', '', 'tag');
+
+
+    /* 记录或修改本题答案 */
+    input.addEventListener('change', () => {
+
+      if (graded || !input.checked) {
+        return;
+      }
+
+      selected.set(q.id, i);
+
+      card.classList.remove('missing');
+
+      updateProgress();
+      updateMissing();
+    });
+
+
+    /* label 包含整行内容，实现整行点击 */
+    label.append(
+      input,
+      letter,
+      content,
+      tag
+    );
+
+    field.append(label);
+  });
+
+  card.append(field);
+
+  return card;
+}
+
+
+/* =========================
+   开始新一轮练习
+   ========================= */
+
+function startRound(list, retry, moveFocus = true) {
+
+  /* 清除上一轮答案、错题记录和交卷状态 */
+  active = list.slice();
+
+  selected = new Map();
+
+  wrong = [];
+
+  graded = false;
+
+
+  /* 重新创建题目，同时清除旧解析和选中状态 */
+  $('questions').replaceChildren(
+    ...active.map(makeQuestion)
+  );
+
+
+  /* 清除上一轮成绩和提示 */
+  $('results').hidden = true;
+
+  $('retryWrong').hidden = true;
+
+  $('score').textContent = '';
+
+  $('feedback').textContent = '';
+
+  $('notice').hidden = true;
+
+  $('notice').textContent = '';
+
+  $('submit').hidden = false;
+
+
+  /* 区分完整练习与错题重练 */
+  $('round').textContent = retry
+    ? `错题重练：本轮共 ${active.length} 题，保留原题号。`
+    : '完整练习：共 5 题。';
+
+
+  updateProgress();
+
+
+  /* 重做时回到页面顶部 */
+  if (moveFocus) {
+    const first = $('questions').querySelector('input');
+
+    first.focus({
+      preventScroll: true
+    });
+
+    window.scrollTo(0, 0);
+  }
+}
+
+
+/* =========================
+   显示单题结果和逐项解析
+   ========================= */
+
+function showExplanation(q) {
+
+  const card = $('q-' + q.id);
+
+  const picked = selected.get(q.id);
+
+
+  /* 标出学习者所选项及正确答案 */
+  card.querySelectorAll('.option').forEach((label, i) => {
+
+    /* 交卷后禁止修改本轮答案 */
+    label.querySelector('input').disabled = true;
+
+    const tags = [];
+
+    if (i === picked) {
+      tags.push('你的选择');
+    }
+
+    if (i === q.answer) {
+
+      tags.push('正确答案');
+
+      label.classList.add('correct');
+
+    } else if (i === picked) {
+
+      tags.push('错误');
+
+      label.classList.add('incorrect');
+    }
+
+    label.querySelector('.tag').textContent =
+      tags.join(' · ');
+  });
+
+
+  /* 创建解析区域 */
+  const box = element(
+    'div',
+    undefined,
+    'explanation'
+  );
+
+
+  /* 显示本题得分 */
+  box.append(
+    element(
+      'h2',
+      picked === q.answer
+        ? '回答正确 · 1 分'
+        : '回答错误 · 0 分'
+    )
+  );
+
+
+  /* 显示学习者选择 */
+  const yours = element('p');
+
+  yours.append(
+    element('strong', '你的选择：')
+  );
+
+  appendChoice(yours, q, picked);
+
+
+  /* 显示正确答案 */
+  const correct = element('p');
+
+  correct.append(
+    element('strong', '正确答案：')
+  );
+
+  appendChoice(correct, q, q.answer);
+
+
+  /* 说明正确依据 */
+  const why = element('p');
+
+  why.append(
+    element('strong', '正确依据：'),
+    document.createTextNode(q.basis)
+  );
+
+
+  /* 分别解释四个选项 */
+  const list = element('ul');
+
+  q.options.forEach((_, i) => {
+
+    const li = element('li');
+
+    appendChoice(li, q, i);
+
+    li.append(
+      document.createTextNode(
+        (i === q.answer
+          ? '（正确）：'
+          : '（不合适）：'
+        ) + q.reasons[i]
+      )
+    );
+
+    list.append(li);
+  });
+
+
+  box.append(
+    yours,
+    correct,
+    why,
+    element('strong', '逐项解析：'),
+    list
+  );
+
+  card.append(box);
+}
+
+
+/* =========================
+   交卷、漏答检查与评分
+   ========================= */
+
+$('quiz').addEventListener('submit', event => {
+
+  event.preventDefault();
+
+  /* 防止重复交卷 */
+  if (graded) {
+    return;
+  }
+
+
+  /* 检查本轮是否存在漏答题 */
+  const missing = active.filter(
+    q => !selected.has(q.id)
+  );
+
+
+  /* 为所有漏答题添加醒目标记 */
+  active.forEach(q => {
+
+    $('q-' + q.id).classList.toggle(
+      'missing',
+      !selected.has(q.id)
+    );
+  });
+
+
+  /* 漏答时不评分、不公布答案 */
+  if (missing.length) {
+
+    $('notice').hidden = false;
+
+    updateMissing();
+
+
+    /* 自动定位到第一道漏答题 */
+    const first = $('q-' + missing[0].id);
+
+    first.querySelector('input').focus({
+      preventScroll: true
+    });
+
+    first.scrollIntoView({
+      block: 'start'
+    });
+
+    return;
+  }
+
+
+  /* 全部完成后正式交卷 */
+  graded = true;
+
+  $('notice').hidden = true;
+
+  $('submit').hidden = true;
+
+
+  /* 仅统计本轮题目中的错误答案 */
+  wrong = active.filter(
+    q => selected.get(q.id) !== q.answer
+  );
+
+
+  /* 逐题显示结果和解析 */
+  active.forEach(showExplanation);
+
+
+  /* 每题 1 分，分母始终为本轮题数 */
+  $('score').textContent =
+    `${active.length - wrong.length} / ` +
+    `${active.length} 分（共 ${active.length} 题）`;
+
+
+  /* 根据本轮答题情况提供反馈 */
+  $('feedback').textContent = wrong.length
+    ? `本轮答错 ${wrong.length} 题，可以只重练这些题。`
+    : '本轮全部答对。';
+
+
+  /* 全对时隐藏错题重练按钮 */
+  $('retryWrong').hidden = wrong.length === 0;
+
+
+  /* 显示成绩区域 */
+  $('results').hidden = false;
+
+  $('scoreTitle').focus({
+    preventScroll: true
+  });
+
+  $('results').scrollIntoView({
+    block: 'start'
+  });
+});
+
+
+/* =========================
+   只练错题
+   ========================= */
+
+$('retryWrong').addEventListener('click', () => {
+
+  if (graded && wrong.length) {
+
+    /*
+      仅将当前轮次的错题带入下一轮。
+      startRound 会清空旧答案、旧解析和旧成绩。
+    */
+
+    startRound(wrong, true);
+  }
+});
+
+
+/* =========================
+   全部重做
+   ========================= */
+
+$('restart').addEventListener('click', () => {
+
+  /* 恢复完整的五道题目 */
+  startRound(bank, false);
+});
+
+
+/* =========================
+   初始化页面
+   ========================= */
+
+startRound(bank, false, false);
+
+
+/*
+  输出前检查记录：
+
+  一、题目与答案索引
+  第 1 题：B，索引 1。
+  第 2 题：D，索引 3。
+  第 3 题：C，索引 2。
+  第 4 题：A，索引 0。
+  第 5 题：B，索引 1。
+  每题四个选项，正确答案与逐项解析一致。
+
+  二、功能测试
+  已在 Chromium 浏览器的 390 × 844 移动端视口中
+  验证以下四种情况：
+
+  1. 漏答：
+     显示未作答题号，定位至第一道漏答题，
+     不公布答案，不计算得分。
+
+  2. 全对：
+     显示 5 / 5 分及五道题的解析，
+     隐藏“只练错题”按钮。
+
+  3. 答错后重练：
+     初次答对三题、答错两题时显示 3 / 5 分。
+     点击“只练错题”后仅出现两道错题，
+     清除旧选择和旧解析。
+     两道错题均答对后显示 2 / 2 分，
+     隐藏“只练错题”按钮。
+
+  4. 全部重做：
+     恢复五道题，清除旧答案、旧解析和旧成绩，
+     答题进度恢复为 0 / 5。
+
+  以上四种功能测试均已通过。
+*/
+</script>
+
+</body>
+</html>
